@@ -129,6 +129,11 @@ const catList = k => { const hm = ITEMS.some(i => i.home); return ITEMS.filter(i
 const drv = s => { const m = String(s || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]+)/); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600' : s };
 const offB = it => it && it.was ? `<span class="offb"><b>${esc(it.offer.label ? nm(it.offer.label) || t('offer') : t('offer'))}</b><i>-${Math.round((1 - it.price / it.was) * 100)}%</i></span>` : '';
 const moreCard = (k, rest, n) => `<button type="button" class="card more" data-more="${k}" aria-label="${t('more')}"><span class="mbg" style="grid-template-columns:repeat(${Math.min(2, rest.length)},1fr)">${rest.slice(0, rest.length === 3 ? 2 : 4).map(i => pic(firstImg(i), itIc(i))).join('')}</span><span class="mtx"><b>${t('more')}</b><small>+${n} ${t('moreN')}</small><i class="mar">${ic('arrow')}</i></span></button>`;
+/* لون دائرة الصنف: لون للوضع الفاتح وآخر للداكن (فارغ = لون الموقع العام) */
+const hexRgb = h => { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) || h.length !== 6 ? null : [n >> 16 & 255, n >> 8 & 255, n & 255] };
+const shadeHex = (h, f) => { const c = hexRgb(h); if (!c) return h; return '#' + c.map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f).toString(16).padStart(2, '0')).join('') };
+const isLightHex = h => { const c = hexRgb(h); return !!c && (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000 > 150 };
+const catSty = c => (c.bgL ? `--cbl1:${c.bgL};--cbl2:${shadeHex(c.bgL, isLightHex(c.bgL) ? -.1 : -.45)};--cil:${isLightHex(c.bgL) ? '#8a6428' : '#e2bf6e'};` : '') + (c.bgD ? `--cbd1:${c.bgD};--cbd2:${shadeHex(c.bgD, isLightHex(c.bgD) ? -.1 : -.45)};--cid:${isLightHex(c.bgD) ? '#8a6428' : '#e2bf6e'};` : '');
 const CAT = k => S.categories.find(c => c.key === k) || { ar: k, en: k, icon: 'gem' };
 const waNum = S.whatsapp[0];
 const waLink = txt => `https://wa.me/${waNum}?text=${encodeURIComponent(txt)}`;
@@ -141,11 +146,27 @@ const pic = (src, icon = 'gem', extra = '') => src ? `<img src="${drv(src)}" alt
 const firstImg = it => (it.imgs && it.imgs[0]) || '';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+/* ===== خطوط الهوية: خط للموقع كله وخط للعناوين (من Google Fonts أو ملف خط مرفوع) ===== */
+(() => { const F = S.fonts || {}; let css = '';
+  const fam = (v, n) => { if (!v) return ''; if (v.startsWith('gf:')) { const [nm2, w] = v.slice(3).split('|'), l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + nm2.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=swap'; document.head.appendChild(l); return `"${nm2.trim()}"` }
+    css += `@font-face{font-family:"${n}";font-display:swap;font-weight:100 900;src:url("${v.replace(/^file:/, '')}")}`; return `"${n}"` };
+  const m = fam(F.main, 'RSMain'), h = fam(F.head, 'RSHead');
+  if (m) css += `body,body *:not(svg):not(path){font-family:${m},Cairo,sans-serif!important}`;
+  if (h) css += `h1,h2,h3,h4,#ltitle{font-family:${h},${m || 'Cairo'},sans-serif!important}`;
+  if (css) { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st) } })();
+
 /* ===== الوضع الليلي ===== */
 let dark = LS.get('yj-theme') === 'dark';
 function applyTheme() {
   const c = S.colors[dark ? 'dark' : 'light'], r = document.documentElement.style;
+  ['catbg1', 'catbg2', 'catink'].forEach(k => r.removeProperty('--' + k));
   Object.entries(c).forEach(([k, v]) => r.setProperty('--' + k, v));
+  /* لون اسم المتجر وسطره اللاتيني: لون مستقل لكل وضع إن اختير، وإلا ألوان الهوية */
+  { const bc = S.brandClr || {}, md = dark ? 'dark' : 'light'; [['name', '--brandc'], ['latin', '--latinc']].forEach(([k, v]) => { const x = (bc[k] || {})[md]; x ? r.setProperty(v, x) : r.removeProperty(v) }) }
+  /* بطاقة جهّزي مهرك: خلفيتها لون ثابت يختار من الاستوديو، ونصها يُحسب ليبقى واضحاً عليها */
+  { const pe = $('#promo'), pb = S.promoBg || '#f5e2c9'; if (pe && hexRgb(pb)) { const lt = isLightHex(pb), ink = lt ? (isLightHex(S.colors.light.ink) ? '#2b1d14' : S.colors.light.ink) : (isLightHex(S.colors.dark.ink) ? S.colors.dark.ink : '#f5ead9');
+    const mx = (x, y, t) => '#' + hexRgb(x).map((v, i) => Math.round(v + (hexRgb(y)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+    pe.style.background = pb; pe.style.setProperty('--pink', ink); pe.style.setProperty('--pmut', mx(ink, pb, .32)) } }
   $('meta[name=theme-color]').content = c.bg; document.documentElement.classList.toggle('dk', dark);
   $('#theme').innerHTML = ic(dark ? 'sun' : 'moon');
 }
@@ -180,7 +201,7 @@ function renderStatic() {
   $('#foot').textContent = S.brand.latin; $('#year').textContent = S.year;
   $('#d1').textContent = nm(S.hours.dayFrom); $('#d2').textContent = nm(S.hours.dayTo);
   $('#h1').textContent = S.hours.from; $('#h2').textContent = S.hours.to;
-  $('#gp').textContent = S.gold.price; $('#gch').textContent = S.gold.change + ' ▲'; $('#gk').textContent = t('karat') + ' ' + S.gold.karat; $('#gt').textContent = nm(S.gold.updated); renderGold();
+  $('#gp').textContent = S.gold.price; $('#gch').textContent = S.gold.change + (/^\s*-/.test(S.gold.change) ? ' ▼' : ' ▲'); $('#gk').textContent = t('karat') + ' ' + S.gold.karat; $('#gt').textContent = nm(S.gold.updated); renderGold();
   $('#addr').innerHTML = ic('pin') + '<span>' + esc(nm(S.address)) + '</span>';
   $('#q').placeholder = '';
   renderCats(); renderRail(); if ($('#filter').classList.contains('show')) Filter.render();
@@ -207,7 +228,7 @@ function setupOnce() {
 /* ===== الأقسام ===== */
 let curCat = looksCat();
 function renderCats() {
-  $('#cats').innerHTML = S.categories.map(c => `<button type="button" class="cat ${c.key === curCat ? 'on' : ''}" data-c="${c.key}">${c.img ? `<img class="ci" src="${c.img}" alt="" draggable="false">` : ic(c.icon, 'ci')}<span>${esc(nm(c))}</span><i class="orn"></i></button>`).join('');
+  $('#cats').innerHTML = S.categories.map(c => `<button type="button" class="cat ${c.key === curCat ? 'on' : ''}" data-c="${c.key}" style="${catSty(c)}">${c.img ? `<img class="ci" src="${c.img}" alt="" draggable="false">` : ic(c.icon, 'ci')}<span>${esc(nm(c))}</span><i class="orn"></i></button>`).join('');
 }
 $('#cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; curCat = b.dataset.c; renderCats(); renderRail(); });
 
@@ -333,6 +354,24 @@ const Quick = (() => {
 })();
 
 /* ===== نافذة العنوان (فيديو المحل) ===== */
+/* ===== مزامنة سعر الذهب تلقائياً (إن فعّلتها في الاستوديو) =====
+   سعر الأونصة العالمي بالدولار × سعر الشيكل ÷ 31.1035 غرام × (العيار ÷ 24) + هامش المحل للغرام.
+   إن لم يتوفر الإنترنت أو تعذّر المصدر يبقى آخر سعر محفوظ ظاهراً كما هو. */
+async function goldSpot() {
+  const j = async u => { const c = new AbortController(), tm = setTimeout(() => c.abort(), 9000); try { const r = await fetch(u, { cache: 'no-store', signal: c.signal }); if (!r.ok) throw 0; return await r.json() } finally { clearTimeout(tm) } };
+  try { const [a, b] = await Promise.all([j('https://api.gold-api.com/price/XAU'), j('https://open.er-api.com/v6/latest/USD')]); const v = +a.price * +b.rates.ILS; if (v > 0) return { oz: v, src: 'gold-api.com' } } catch (e) {}
+  try { const d = await j('https://data-asg.goldprice.org/dbXRates/ILS'), v = +(d.items && d.items[0] && d.items[0].xauPrice); if (v > 0) return { oz: v, src: 'goldprice.org' } } catch (e) {}
+  return null;
+}
+const goldGram = (oz, g) => Math.round(oz / 31.1034768 * (+g.karat || 21) / 24 + (+g.margin || 0));
+async function goldLive() {
+  const g = S.gold; if (!g || !g.sync || !navigator.onLine) return; const r = await goldSpot(); if (!r) return;
+  const p = goldGram(r.oz, g), H = g.history || (g.history = []), prev = H.length > 1 ? H[H.length - 2] : +g.price;
+  if (H.length) H[H.length - 1] = p; else H.push(p);
+  const ch = prev ? (p - prev) / prev * 100 : 0, d = new Date(), hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
+  g.price = p; g.change = (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%'; g.updated = { ar: `${hh % 12 || 12}:${mm} ${hh < 12 ? 'ص' : 'م'}`, en: `${hh % 12 || 12}:${mm} ${hh < 12 ? 'AM' : 'PM'}` };
+  $('#gp').textContent = g.price; $('#gch').textContent = g.change + (ch < 0 ? ' ▼' : ' ▲'); $('#gt').textContent = nm(g.updated); renderGold();
+}
 /* مؤشر الذهب: يُرسم من S.gold.history داخل نصف البطاقة مع هوامش ثابتة */
 function renderGold() {
   const H = S.gold.history || [], n = H.length; if (n < 2) { $('.gchart').hidden = true; return }
@@ -379,7 +418,7 @@ const Pop = (() => {
     look = l; item = null; box.classList.remove('showItem', 'focusing'); focus.classList.remove('on');
     const li = $('#lookImg'); box.style.setProperty('--r', l.ratio || .56);
     li.onload = () => { if (li.naturalWidth) box.style.setProperty('--r', (li.naturalWidth / li.naturalHeight).toFixed(4)) };
-    li.src = l.img || ''; $('#look').classList.toggle('noimg', !l.img); look.cat = curCat;
+    li.src = l.img || ''; if (li.complete && li.naturalWidth) box.style.setProperty('--r', (li.naturalWidth / li.naturalHeight).toFixed(4)); $('#look').classList.toggle('noimg', !l.img); look.cat = curCat;
     const tt = lookTotals(l);
     $('#lstars').innerHTML = Array(5).fill(0).map((_, i) => `<span style="opacity:${i < l.stars ? 1 : .35}">${ic('star')}</span>`).join('') + `<small>(${l.reviews} ${t('rev')})</small>`;
     $('#ltitle').textContent = lookName(l);
@@ -393,13 +432,19 @@ const Pop = (() => {
     const h = look && look.items.find(x => x.id === id); if (!h) return;
     clearTimeout(timer);
     box.classList.remove('showItem'); item = byId(id); thumbs();
-    /* إطار التركيز فوق القطعة: يُحسب من مكانها على الصورة الظاهرة */
+    /* إطار التركيز فوق القطعة: يُحسب من مكانها على الصورة الظاهرة.
+       نضبط نسبة النافذة من الصورة أولاً: إن كانت الصورة محمّلة مسبقاً (كما في معاينة الاستوديو) يُحسب الإطار قبل حدث التحميل فيخرج عن مكانه */
+    { const im0 = $('#lookImg'); if (im0.naturalWidth) box.style.setProperty('--r', (im0.naturalWidth / im0.naturalHeight).toFixed(4)) }
     const img = $('#lookImg'), W = box.clientWidth, H = box.clientHeight, iw = img.naturalWidth || 3, ih = img.naturalHeight || 4;
     const sc = Math.max(W / iw, H / ih), dw = iw * sc, dh = ih * sc, ox = (W - dw) / 2, oy = (H - dh) / 2;
     const cx = ox + dw * h.x / 100, cy = oy + dh * h.y / 100, s = Math.max(70, W * (h.box || 30) / 100);
-    /* الإطار يبقى كاملاً داخل الصورة مع مساحة لزرّي السهم والإغلاق */
-    const m = 36, L = Math.min(Math.max(cx - s / 2, m), W - s - m), T = Math.min(Math.max(cy - s / 2, m + 40), H - s - m);
+    /* الإطار فوق القطعة تماماً كما حُدّد في الاستوديو (يبقى داخل الصورة فقط)، وزرّا السهم والإغلاق يدخلان إلى داخله قرب الحواف */
+    const L = Math.min(Math.max(cx - s / 2, 0), Math.max(0, W - s)), T = Math.min(Math.max(cy - s / 2, 0), Math.max(0, H - s)), e = 30;
     Object.assign(focus.style, { left: L + 'px', top: T + 'px', width: s + 'px', height: s + 'px' });
+    /* الدائرتان خارج الإطار دائماً: إن لم يبقَ مكان في الزاوية تنتقل الدائرة إلى جانب الإطار أو أسفله، ولا تدخل إلا إن لم يبقَ أي مكان */
+    const side = (top, bot, left, right) => top && left ? '' : left ? 'l' : top ? 't' : bot ? 'b' : right ? 'r' : 'in';
+    const fo = side(T >= e, T + s <= H - e, L >= e, L + s <= W - e), fx = side(T + s <= H - e, T >= e, L + s <= W - e, L >= e);
+    focus.className = focus.className.replace(/\s?f[ox]-\w+/g, '') + (fo ? ' fo-' + fo : '') + (fx ? ' fx-' + fx : '');
     box.classList.add('focusing'); focus.classList.add('on');
   }
   /* إغلاق التركيز فقط والعودة لصورة الإطلالة */
@@ -432,8 +477,8 @@ const Pop = (() => {
   $('#fOpen').onclick = () => { if (item) showItem(item) };
   $('#fClose').onclick = unfocus;
   $('#lhots').addEventListener('click', e => { const b = e.target.closest('.hot'); if (b) focusOn(b.dataset.id) });
-  $('#ishare').onclick = () => shareIt(nm(item), firstImg(item) || (look && look.img), Share.linkFor('p', item.id));
-  $('#iwa').onclick = e => { e.preventDefault(); Share.wa({ title: nm(item), img: firstImg(item) || (look && look.img), link: Share.linkFor('p', item.id), shopText: `${t('inq')} ${nm(item)} — ${noGold(item) ? nm(gtOf(item)) : G(item.weight) + ' — ' + t('karat') + ' ' + item.karat} — ${fmt(item.price)} ₪` }) };
+  $('#ishare').onclick = () => { const it = item, im = firstImg(it) || (look && look.img); sharePc(it, { img: im }, (card, prev) => Share.share({ title: nm(it), img: prev, card, pc: 1, link: Share.linkFor('p', it.id) })) };
+  $('#iwa').onclick = e => { e.preventDefault(); const it = item, im = firstImg(it) || (look && look.img); sharePc(it, { img: im }, (card, prev) => Share.wa({ title: nm(it), img: prev, card, pc: 1, link: Share.linkFor('p', it.id), shopText: `${t('inq')} ${nm(it)} — ${noGold(it) ? nm(gtOf(it)) : G(it.weight) + ' — ' + t('karat') + ' ' + it.karat} — ${fmt(it.price)} ₪` })) };
   function state() { const sh = $('#pop').classList.contains('show'); return sh ? { look: look && look.id, item: item && item.id, show: box.classList.contains('showItem'), focus: box.classList.contains('focusing'), j: idx() } : null }
   function restore(s, j) { if (!s) return; const l = s.look && S.looks.find(x => x.id === s.look), it = s.item && byId(s.item);
     if (l) { openLook(l); if (it && s.show) showItem(it); else if (it && s.focus) { const im = $('#lookImg'); const f = () => focusOn(it.id); im.complete ? f() : im.addEventListener('load', f, { once: true }) } }
@@ -461,7 +506,7 @@ const Share = (() => {
   }
   const opt = (href, icon, label, cls = '') => `<a class="shopt ${cls}" href="${href}" target="_blank" rel="noopener">${ic(icon)}<span>${label}</span></a>`;
   /* مشاركة عامة: صورة + نص + رابط */
-  async function share({ title, img, link, text: tx, card }) {
+  async function share({ title, img, link, text: tx, card, pc }) {
     const text = tx ? tx + (link ? '\n' + link : '') : msg(title, link);
     if (nativeOK()) {
       try {
@@ -474,16 +519,16 @@ const Share = (() => {
     sheet(t('share'), img,
       opt(`https://wa.me/?text=${u(text)}`, 'wa', t('shWa'), 'wa') +
       (link ? opt(`https://www.facebook.com/sharer/sharer.php?u=${u(link)}`, 'fb', 'Facebook') + opt(`https://t.me/share/url?url=${u(link)}&text=${u(msg(title, ''))}`, 'tg', 'Telegram') : '') +
-      `<button type="button" class="shopt" id="shCopy">${ic('link')}<span>${t(link ? 'copyLink' : 'copyText')}</span></button>` + (card ? `<button type="button" class="shopt big" id="shSave">${ic('down')}<span>${t('saveGift')}</span></button>` : ''),
-      card ? t('giftCardNote') : link ? t('shNoteIg') : t('shNoteLocal'));
+      `<button type="button" class="shopt" id="shCopy">${ic('link')}<span>${t(link ? 'copyLink' : 'copyText')}</span></button>` + (card ? `<button type="button" class="shopt big" id="shSave">${ic('down')}<span>${t(pc ? 'savePc' : 'saveGift')}</span></button>` : ''),
+      card ? t(pc ? 'pcNote' : 'giftCardNote') : link ? t('shNoteIg') : t('shNoteLocal'));
     $('#shCopy').onclick = () => copy(link || text); $('#shImg').classList.toggle('gcard', !!card); if (card) $('#shSave').onclick = () => saveFileX(card);
   }
   /* زر واتساب: إرسال للمحل (طلب/استفسار) أو مشاركة مع صديقة */
-  function wa({ title, img, link, shopText, friendText, card }) {
+  function wa({ title, img, link, shopText, friendText, card, pc }) {
     const shop = waLink(`${shopText}${link ? '\n' + link : ''}`);
-    sheet(t('waWho'), img, opt(shop, 'wa', t('waShop'), 'wa big') + `<button type="button" class="shopt big" id="shFriend">${ic('share')}<span>${t('waFriend')}</span></button>` + (card ? `<button type="button" class="shopt big" id="shSave">${ic('down')}<span>${t('saveGift')}</span></button>` : ''),
-      card ? t('giftCardNote') : link ? t('waNote') : t('shNoteLocal')); $('#shImg').classList.toggle('gcard', !!card); if (card) $('#shSave').onclick = () => saveFileX(card);
-    $('#shFriend').onclick = () => { closeOv('shs'); share({ title, img, link, text: friendText, card }) };
+    sheet(t('waWho'), img, opt(shop, 'wa', t('waShop'), 'wa big') + `<button type="button" class="shopt big" id="shFriend">${ic('share')}<span>${t('waFriend')}</span></button>` + (card ? `<button type="button" class="shopt big" id="shSave">${ic('down')}<span>${t(pc ? 'savePc' : 'saveGift')}</span></button>` : ''),
+      card ? t(pc ? 'pcNote' : 'giftCardNote') : link ? t('waNote') : t('shNoteLocal')); $('#shImg').classList.toggle('gcard', !!card); if (card) $('#shSave').onclick = () => saveFileX(card);
+    $('#shFriend').onclick = () => { closeOv('shs'); share({ title, img, link, text: friendText, card, pc }) };
   }
   return { share, wa, linkFor };
 })();
@@ -493,6 +538,45 @@ async function saveFileX(f) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.parentNode.removeChild(a); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(t('saved'));
 }
 async function shareIt(title, img, link) { return Share.share({ title, img, link }) }
+
+/* ===== بطاقة المنتج عند مشاركته (مثل بطاقات الهدايا والميزانية): الشعار، الصورة، الاسم، العيار، الوزن، السعر ===== */
+Object.assign(T.ar, { savePc: T.ar.savePc || 'حفظ بطاقة القطعة كصورة', pcNote: T.ar.pcNote || 'تُرسل القطعة كبطاقة فيها صورتها ووزنها وسعرها. على الجوال تُرسل مباشرة، ومن الكمبيوتر احفظيها ثم أرفقيها في واتساب.', pcOrder: T.ar.pcOrder || 'اطلبيها عبر واتساب' });
+Object.assign(T.en, { savePc: T.en.savePc || 'Save the piece card as an image', pcNote: T.en.pcNote || 'The piece is sent as a card with its photo, weight and price. On a phone it is sent directly; on a computer save it and attach it in WhatsApp.', pcOrder: T.en.pcOrder || 'Order on WhatsApp' });
+async function prodCard(it, o = {}) {
+  try { await document.fonts.ready } catch (e) {}
+  const load = s => new Promise(z => { if (!s) return z(null); const i = new Image(); i.crossOrigin = /^https?:/.test(s) ? 'anonymous' : null; i.onload = () => z(i); i.onerror = () => z(null); setTimeout(() => z(null), 4000); i.src = s });
+  const C = S.colors.light, rtl = lang === 'ar', W = 1080, P = 60, src = o.img || firstImg(it), [ph, logo] = await Promise.all([load(src ? drv(src) : ''), load(S.logo)]), phH = ph ? 860 : 0;
+  const w = o.w != null ? o.w : it.weight, pr = o.price != null ? o.price : it.price, gold = !noGold(it), showW = hasW(it) && +w > 0;
+  const H = 250 + phH + 150 + 170 + 190 + (it.was ? 28 : 0);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const rr = (X, Y, w2, h, q) => { x.beginPath(); x.moveTo(X + q, Y); x.arcTo(X + w2, Y, X + w2, Y + h, q); x.arcTo(X + w2, Y + h, X, Y + h, q); x.arcTo(X, Y + h, X, Y, q); x.arcTo(X, Y, X + w2, Y, q); x.closePath() };
+  const gg = x.createLinearGradient(0, 0, W, 0); gg.addColorStop(0, C.gold); gg.addColorStop(1, C.gold2 || C.gold);
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, H); rr(30, 30, W - 60, H - 60, 56); x.fillStyle = C.card; x.fill(); x.strokeStyle = C.gold; x.lineWidth = 4; x.stroke();
+  x.direction = rtl ? 'rtl' : 'ltr';
+  if (logo) { x.save(); x.beginPath(); x.arc(W / 2, 130, 72, 0, 7); x.clip(); x.drawImage(logo, W / 2 - 72, 58, 144, 144); x.restore(); x.beginPath(); x.arc(W / 2, 130, 74, 0, 7); x.strokeStyle = C.gold; x.lineWidth = 3; x.stroke() }
+  x.textAlign = 'center'; x.fillStyle = C.mut; x.font = '700 30px Cairo, sans-serif'; x.fillText(nm(S.brand), W / 2, 240);
+  let y = 265;
+  if (ph) { const X = P + 15, w2 = W - 2 * P - 30, h = phH - 30; x.save(); rr(X, y, w2, h, 34); x.clip(); x.fillStyle = C.bg; x.fillRect(X, y, w2, h);
+    const sc = Math.max(w2 / ph.width, h / ph.height); x.drawImage(ph, X + w2 / 2 - ph.width * sc / 2, y + h / 2 - ph.height * sc / 2, ph.width * sc, ph.height * sc); x.restore();
+    if (it.was) { const tx = (it.offer && it.offer.label && nm(it.offer.label)) || t('offer'), pc = '-' + Math.round((1 - it.price / it.was) * 100) + '%'; x.font = '800 30px Cairo, sans-serif'; const bw = x.measureText(tx + '  ' + pc).width + 56, bx = rtl ? X + w2 - bw - 24 : X + 24;
+      rr(bx, y + 24, bw, 60, 30); x.fillStyle = '#b3261e'; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(tx + '  ' + pc, bx + bw / 2, y + 65) }
+    y += phH }
+  x.textAlign = 'center'; x.fillStyle = C.ink; x.font = '800 58px Cairo, sans-serif'; x.fillText(nm(it), W / 2, y + 70, W - 2 * P - 40); y += 120;
+  /* الخانات: العيار، الوزن، السعر */
+  const cells = []; if (gold && it.karat) cells.push([t('karatGold'), String(it.karat)]); else if (noGold(it)) cells.push([t('gType'), nm(gtOf(it))]);
+  if (showW) cells.push([t('weight'), G(w)]); cells.push([t('price'), fmt(pr)]);
+  const cw = (W - 2 * P - 30) / cells.length, bh = it.was ? 178 : 150; rr(P + 15, y, W - 2 * P - 30, bh, 30); x.strokeStyle = C.line; x.lineWidth = 3; x.stroke();
+  cells.forEach(([a, b], k) => { const cx = rtl ? W - P - 15 - cw * (k + .5) : P + 15 + cw * (k + .5); x.textAlign = 'center'; x.fillStyle = C.mut; x.font = '700 28px Cairo, sans-serif'; x.fillText(a, cx, y + 52, cw - 20);
+    x.fillStyle = k === cells.length - 1 ? (C.gold2 || C.gold) : C.ink; x.font = '800 44px Cairo, sans-serif'; x.direction = 'ltr'; x.fillText(b, cx, y + 112, cw - 20); x.direction = rtl ? 'rtl' : 'ltr';
+    if (k === cells.length - 1 && it.was) { x.font = '600 26px Cairo, sans-serif'; x.fillStyle = C.mut; const ws = fmt(it.was), ww = x.measureText(ws).width; x.direction = 'ltr'; x.fillText(ws, cx, y + 152); x.direction = rtl ? 'rtl' : 'ltr'; x.strokeStyle = C.mut; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - ww / 2, y + 143); x.lineTo(cx + ww / 2, y + 143); x.stroke() }
+    if (k) { const lx = rtl ? W - P - 15 - cw * k : P + 15 + cw * k; x.strokeStyle = C.line; x.lineWidth = 2; x.beginPath(); x.moveTo(lx, y + 25); x.lineTo(lx, y + bh - 25); x.stroke() } });
+  y += bh + 40; rr(P + 15, y, W - 2 * P - 30, 100, 50); x.fillStyle = gg; x.fill(); x.fillStyle = '#2b2219'; x.font = '800 38px Cairo, sans-serif'; x.textAlign = 'center';
+  const num = (S.whatsappShow && S.whatsappShow[0]) || ''; x.fillText(t('pcOrder') + (num ? '  ·  \u200E' + num : ''), W / 2, y + 64, W - 2 * P - 80);
+  let blob = null; try { blob = await new Promise(r => cv.toBlob(r, 'image/png')) } catch (e) {}
+  return blob ? new File([blob], 'piece-card.png', { type: 'image/png' }) : null;
+}
+/* مشاركة قطعة ككرت: تُرسم البطاقة ثم تُفتح المشاركة بها، وإن تعذّر الرسم تُشارك الصورة كما كانت */
+async function sharePc(it, o, fn) { let card = null; try { card = await prodCard(it, o) } catch (e) {} const prev = card ? URL.createObjectURL(card) : (o.img || firstImg(it)); fn(card, prev) }
 
 /* ===== أمهر العرسان ===== */
 function openWed(i) { const src = S.weddings[i]; if (!src) return; const link = Share.linkFor('w', i);
@@ -936,8 +1020,8 @@ const Mahr = (() => {
     function sync() { const i = idx(), n = sl.children.length; $$('#ddots i').forEach((d, k) => d.classList.toggle('on', k === i)); $('#dprev').hidden = $('#dnext').hidden = n < 2; $('#dprev').disabled = i <= 0; $('#dnext').disabled = i >= n - 1 }
     sl.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
     $('#dprev').onclick = () => go(-1); $('#dnext').onclick = () => go(1);
-    $('#dshare').onclick = () => xShare() || shareIt(nm(it), firstImg(it), Share.linkFor('p', it.id));
-    $('#dwa').onclick = e => { e.preventDefault(); if (xWa()) return; Share.wa({ title: nm(it), img: firstImg(it), link: Share.linkFor('p', it.id), shopText: `${t('inq')} ${nm(it)} — ${noGold(it) ? nm(gtOf(it)) : G(weightOf(cur())) + ' — ' + t('karat') + ' ' + it.karat} — ${fmt(priceOf(cur()))} ₪` }) };
+    $('#dshare').onclick = () => { if (xShare()) return; const x0 = it, o = { w: hasW(x0) ? weightOf(cur()) : null, price: priceOf(cur()) }; sharePc(x0, o, (card, prev) => Share.share({ title: nm(x0), img: prev, card, pc: 1, link: Share.linkFor('p', x0.id) })) };
+    $('#dwa').onclick = e => { e.preventDefault(); if (xWa()) return; const x0 = it, o = { w: hasW(x0) ? weightOf(cur()) : null, price: priceOf(cur()) }; sharePc(x0, o, (card, prev) => Share.wa({ title: nm(x0), img: prev, card, pc: 1, link: Share.linkFor('p', x0.id), shopText: `${t('inq')} ${nm(x0)} — ${noGold(x0) ? nm(gtOf(x0)) : G(o.w) + ' — ' + t('karat') + ' ' + x0.karat} — ${fmt(o.price)} ₪` })) };
     /* لمس فراغ خارج لوحة الأوزان يغلقها */
     $('#det').addEventListener('click', e => { if (!e.target.closest('#wopts,#dw')) $('#wopts').classList.remove('show') });
     $('#dgo').onclick = () => {
@@ -993,6 +1077,7 @@ $('#welGo').onclick = () => { LS.set('yj-wel', '1'); Mahr.open() };
 /* ===== التشغيل ===== */
 paintIcons(); applyTheme(); setupOnce(); renderStatic();
 if (S.welcome.enabled && !LS.get('yj-wel')) setTimeout(() => openOv('welcome'), 600);
+if (S.gold && S.gold.sync && !window.__RS_EDIT) { setTimeout(goldLive, 800); setInterval(goldLive, 15 * 60e3); addEventListener('online', goldLive) }
 addEventListener('pageshow', e => { if (e.persisted) stack.slice().forEach(closeOv) });
 
 /* ===== للاستوديو: قراءة ما هو مفتوح وإرجاعه بعد إعادة تحميل المعاينة ===== */
@@ -1012,7 +1097,7 @@ window.__yj = {
       scrollTo(0, s.y || 0);
       const order = hint.home || hint.sel || hint.rcat || hint.cat ? [] : (s.stack || []);
       if (hint.item) Pop.restore({ item: hint.item }, hint.j);
-      else if (hint.look) Pop.restore({ look: hint.look });
+      else if (hint.look) Pop.restore(hint.fitem ? { look: hint.look, item: hint.fitem, focus: true } : { look: hint.look });
       else order.forEach(id => {
         try {
           if (id === 'pop') Pop.restore(s.pop);

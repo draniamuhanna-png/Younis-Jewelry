@@ -31,6 +31,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .logo{width:110px;height:110px;border-radius:50%;margin:0 auto;border:1.5px solid var(--gold);background:#fff;object-fit:cover;box-shadow:0 6px 18px #a8803f2e}
 h1{font-size:24px;font-weight:800;color:var(--gold);margin-top:8px;line-height:1.5}
 .latin{font:700 15px Cairo;color:var(--mut);letter-spacing:.5px}
+h1#brand{color:var(--brandc,var(--gold))}#brandLatin{color:var(--latinc,var(--mut))}
 
 /* ===== البحث ===== */
 .search{display:flex;align-items:center;gap:10px;margin:16px 20px 0}
@@ -151,8 +152,8 @@ h1{font-size:24px;font-weight:800;color:var(--gold);margin-top:8px;line-height:1
 [dir=ltr] .promo img{inset:0 0 0 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
 .ptxt{position:absolute;inset:0 0 0 auto;width:52%;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 18px;text-align:start}
 [dir=ltr] .ptxt{inset:0 auto 0 0}
-.ptxt h3{font-size:24px;font-weight:800}
-.ptxt p{font-size:13px;font-weight:600;color:var(--mut)}
+.ptxt h3{font-size:24px;font-weight:800;color:var(--pink,var(--ink))}
+.ptxt p{font-size:13px;font-weight:600;color:var(--pmut,var(--mut))}
 .ptxt .gbtn{align-self:flex-start}
 
 /* ===== أمهر العرسان ===== */
@@ -587,3 +588,11 @@ a.qb{text-decoration:none}
 .cphoto[hidden]{display:none}.cphoto .i{flex:none;font-size:18px;color:var(--gold2);margin-top:2px}
 .dpick.base{background:#2b2219cc;color:#fff}
 .gtc.sub{margin-top:-4px}.gtc.sub button{min-width:64px;padding:6px 6px 5px;font-size:11px}.gtc.sub button .i{font-size:22px}
+
+/* استوديو رانيا: ألوان دوائر الأصناف لكل وضع */
+.cat{background:radial-gradient(circle at 50% 38%,var(--cbl1,var(--catbg1)),var(--cbl2,var(--catbg2)))}
+.cat span,.cat svg.ci{color:var(--cil,var(--catink))}
+:root.dk .cat{background:radial-gradient(circle at 50% 38%,var(--cbd1,var(--catbg1)),var(--cbd2,var(--catbg2)))}
+:root.dk .cat span,:root.dk .cat svg.ci{color:var(--cid,var(--catink))}
+.focus.fo-l .fbtn.fo{top:0;left:-30px}.focus.fo-t .fbtn.fo{top:-30px;left:0}.focus.fo-b .fbtn.fo{top:auto;bottom:-30px;left:0}.focus.fo-r .fbtn.fo{top:0;left:auto;right:-30px}.focus.fo-in .fbtn.fo{top:8px;left:8px}
+.focus.fx-l .fbtn.fx{bottom:0;right:-30px}.focus.fx-t .fbtn.fx{bottom:-30px;right:0}.focus.fx-b .fbtn.fx{bottom:auto;top:-30px;right:0}.focus.fx-r .fbtn.fx{bottom:0;right:auto;left:-30px}.focus.fx-in .fbtn.fx{bottom:8px;right:8px}

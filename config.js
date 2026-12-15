@@ -11,30 +11,33 @@ window.SITE = {
     "en": "Younis Jewelry",
     "latin": "YOUNIS JEWELRY"
   },
-  "logo": "assets/img/logo.png",
+  "logo": "assets/img/u-5a6c3asdk.png",
   "year": "2026 / 2027",
   "colors": {
     "light": {
-      "bg": "#f1e6d4",
-      "bg2": "#f7efe2",
-      "card": "#fbf6ee",
-      "ink": "#3b2e20",
-      "mut": "#8c7b64",
-      "gold": "#c4a061",
-      "gold2": "#a8803f",
-      "line": "#e3d3b9",
-      "dark": "#221a13"
+      "bg": "#fcf3e6",
+      "bg2": "#fdf8f1",
+      "card": "#fefbf8",
+      "ink": "#3a251d",
+      "mut": "#82766d",
+      "gold": "#cc9f5b",
+      "gold2": "#bc8b44",
+      "line": "#f1e1c7",
+      "dark": "#5a1d1a",
+      "catbg1": "#642b28",
+      "catbg2": "#32100e",
+      "catink": "#cc9f5b"
     },
     "dark": {
-      "bg": "#1b1510",
-      "bg2": "#251d16",
-      "card": "#2b2219",
-      "ink": "#f2e6d3",
-      "mut": "#b5a389",
-      "gold": "#d2ae6b",
-      "gold2": "#e0c48c",
-      "line": "#3d3125",
-      "dark": "#120d09"
+      "bg": "#191210",
+      "bg2": "#1f1714",
+      "card": "#1f1b19",
+      "ink": "#fcf3e6",
+      "mut": "#b3a89d",
+      "gold": "#cc9f5b",
+      "gold2": "#d9b784",
+      "line": "#4a3624",
+      "dark": "#100f0e"
     }
   },
   "whatsapp": [
@@ -183,13 +186,44 @@ window.SITE = {
   },
   "items": [
     {
+      "id": "p-jb1npf76e",
+      "cat": "necklace",
+      "ar": "سنسال ملكي",
+      "en": "Royal Sling",
+      "karat": 21,
+      "weight": 10.5,
+      "price": 8500,
+      "color": "yellow",
+      "home": false,
+      "date": 22,
+      "imgs": [
+        "assets/img/u-d3olbkyjy.jpg"
+      ]
+    },
+    {
+      "id": "p-ojn9kl3qn",
+      "cat": "ring",
+      "ar": "الخاتم الملكي",
+      "en": "The Royal Ring",
+      "karat": 21,
+      "weight": 8.3,
+      "price": 780,
+      "color": "yellow",
+      "home": true,
+      "date": 21,
+      "imgs": [
+        "assets/img/u-18xrwi2um.jpg",
+        "assets/img/u-pkzhxp2w9.jpg"
+      ]
+    },
+    {
       "id": "p-zfu7fvgm1",
       "cat": "gift",
       "ar": "كيس قماش فاخر",
-      "en": "",
+      "en": "Luxury Canvas Bag",
       "karat": 21,
       "weight": 0,
-      "price": 29,
+      "price": 30,
       "color": "yellow",
       "home": true,
       "date": 19,
@@ -202,7 +236,7 @@ window.SITE = {
       "id": "p-nkhgz66zh",
       "cat": "gift",
       "ar": "سنسال تاريخي",
-      "en": "",
+      "en": "We Will Ask You a Historical Question",
       "karat": 21,
       "weight": 8.2,
       "price": 4000,
@@ -216,7 +250,8 @@ window.SITE = {
         "on": true,
         "price": 3600,
         "label": {
-          "ar": "عام جديد"
+          "ar": "عام جديد",
+          "en": "New Year"
         }
       }
     },
@@ -224,7 +259,7 @@ window.SITE = {
       "id": "p-c32pbvapd",
       "cat": "gift",
       "ar": "خاتم الحية",
-      "en": "",
+      "en": "Snake Ring",
       "karat": 21,
       "weight": 18.4,
       "price": 20450,
@@ -238,7 +273,8 @@ window.SITE = {
         "on": true,
         "price": 20230,
         "label": {
-          "ar": "عام جديد"
+          "ar": "عام جديد",
+          "en": "New Year"
         }
       }
     },
@@ -246,25 +282,26 @@ window.SITE = {
       "id": "p-pg8em0rt7",
       "cat": "ring",
       "ar": "خاتم الألماس الأبيض",
-      "en": "",
+      "en": "White Diamond Ring",
       "karat": 24,
-      "weight": 10.8,
+      "weight": 8.3,
       "price": 12000,
       "color": "white",
       "home": true,
       "date": 11,
       "imgs": [
-        "https://drive.google.com/thumbnail?id=1JiRugQFfiXfmd-9_BbHWBkEXeL3vtRDN&sz=w1600"
+        "assets/img/u-i68qln64k.jpg"
       ],
       "stone": {
-        "ar": "زركون"
+        "ar": "زركون",
+        "en": "Zircon"
       }
     },
     {
       "id": "p-zzas92mr7",
       "cat": "necklace",
       "ar": "سنسال قلوب",
-      "en": "",
+      "en": "We Will Ask Hearts",
       "karat": 21,
       "weight": 8.2,
       "price": 10200,
@@ -278,7 +315,8 @@ window.SITE = {
         "on": true,
         "price": 10100,
         "label": {
-          "ar": "عرض الشتاء"
+          "ar": "عرض الشتاء",
+          "en": "Winter Show"
         }
       }
     },
@@ -397,7 +435,7 @@ window.SITE = {
     {
       "id": "r-royal",
       "cat": "ring",
-      "ar": "خاتم الإطار الملكي",
+      "ar": "خاتم أوراق الشجر",
       "en": "Royal Frame Ring",
       "karat": 21,
       "weight": 4.1,
@@ -619,7 +657,7 @@ window.SITE = {
       "sample": true,
       "ar": "علبة مخمل وبطاقة تهنئة",
       "en": "Greeting card — design 2",
-      "price": 15,
+      "price": 35,
       "date": 14,
       "imgs": [
         "assets/img/u-7vrucsbpt.jpg",
@@ -648,7 +686,8 @@ window.SITE = {
         "on": true,
         "price": 25,
         "label": {
-          "ar": "عام جديد"
+          "ar": "عام جديد",
+          "en": "New Year"
         }
       }
     },
@@ -757,12 +796,12 @@ window.SITE = {
         },
         {
           "ar": "سبحة بفواصل فضى",
-          "en": "",
+          "en": "Rosary with Silver Spacers",
           "price": 200
         },
         {
           "ar": "مدالية فضى",
-          "en": "",
+          "en": "Silver Medal",
           "price": 120
         }
       ]
@@ -800,17 +839,17 @@ window.SITE = {
       "reviews": 96,
       "items": [
         {
-          "id": "r-royal",
-          "x": 64.5,
-          "y": 20.9,
-          "box": 41,
+          "id": "p-ojn9kl3qn",
+          "x": 64.4,
+          "y": 22.6,
+          "box": 37,
           "dot": [
-            50.1,
-            32
+            50.9,
+            31.1
           ]
         },
         {
-          "id": "n-royal",
+          "id": "p-jb1npf76e",
           "x": 46,
           "y": 58,
           "box": 44,
@@ -960,6 +999,14 @@ window.SITE = {
     "assets/img/u-3t45u2lqf.jpg": {
       "pos": "50% 61%",
       "zoom": 1.4
+    },
+    "assets/img/u-d3olbkyjy.jpg": {
+      "pos": "68% 100%",
+      "zoom": 1.46
+    },
+    "assets/img/u-pkzhxp2w9.jpg": {
+      "pos": "77% 87%",
+      "zoom": 1.48
     }
   },
   "weddings": [
@@ -1107,5 +1154,11 @@ window.SITE = {
       "en": "Gift boxes",
       "icon": "gbox"
     }
-  ]
+  ],
+  "brandClr": {
+    "latin": {
+      "light": "#804d4d",
+      "dark": "#560e0e"
+    }
+  }
 };

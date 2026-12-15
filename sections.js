@@ -44,6 +44,7 @@ var CSS = '.sb-sec{margin:22px 20px 0;color:var(--ink,#222)}.sb-hidden{display:n
 + '.sb-faq details{border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#ddd);padding:0 14px}.sb-faq summary{list-style:none;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px 0;font-weight:700;font-size:14px;cursor:pointer}.sb-faq summary::-webkit-details-marker{display:none}.sb-dd{transform:rotate(-90deg);transition:transform .2s;color:var(--mut,#777)}details[open] .sb-dd{transform:rotate(90deg)}.sb-faq p{margin:0 0 12px;color:var(--mut,#666);font-size:13px;line-height:1.8}'
 + '.sb-video{border-radius:16px;overflow:hidden;background:var(--card,#fff);border:1px solid var(--line,#ddd);margin-bottom:10px}.sb-video iframe,.sb-video video{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}.sb-video .sb-rlink{aspect-ratio:16/9}.sb-video .sb-cap{padding:8px 10px}'
 + '.sb-embed{border-radius:16px;overflow:hidden;border:1px solid var(--line,#ddd);background:#fff;margin-bottom:10px}.sb-embed iframe{display:block;width:100%;border:0}'
+  + '.sb-mapv{position:relative;display:block;border-radius:16px;overflow:hidden;background:#000;margin-bottom:10px;border:1px solid var(--line,#ddd)}.sb-mapv video{display:block;width:100%;height:auto;max-height:78vh;object-fit:cover}.sb-mapv .sb-mapb{position:absolute;inset-inline:12px;bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:999px;background:var(--sb-ac,var(--gold,#c4a061));color:#2b2219;font:800 14px/1.2 Cairo,sans-serif;text-decoration:none;box-shadow:0 6px 18px #0005}.sb-mapv .sb-mapb svg{width:18px;height:18px}'
 + '.sb-lb{position:fixed;inset:0;z-index:400;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}.sb-lbin{position:relative;max-width:440px;width:100%;background:var(--card,#fff);border-radius:20px;overflow:hidden;color:var(--ink,#222)}.sb-lbin>img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#000}.sb-lbin p{margin:10px 14px 0;font-size:14px}'
 + '.sb-lbact{display:flex;gap:8px;padding:12px 14px 14px}.sb-x{position:absolute;top:10px;inset-inline-end:10px;width:34px;height:34px;border-radius:50%;border:0;background:#0008;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1}'
 + '.sb-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#222;color:#fff;padding:8px 16px;border-radius:20px;font:700 13px Cairo,sans-serif;z-index:500;transition:.25s;pointer-events:none}.sb-toast.on{opacity:1;transform:translate(-50%,0)}'
@@ -184,6 +185,12 @@ var R = {
   },
   embed: function (b) {
     return head(b) + (b.items || []).map(function (it) {
+      /* الخريطة كفيديو: فيديو يعمل وحده بلا صوت، وزر يفتح الموقع على الخرائط */
+      if (on(b, 'video') && it.video) {
+        var go = it.link || it.url || '';
+        return '<div class="sb-mapv sb-card"><video src="' + esc(it.video) + '" ' + (it.cover ? 'poster="' + esc(it.cover) + '" ' : '') + 'autoplay muted loop playsinline preload="metadata"></video>'
+          + (go ? '<a class="sb-mapb" href="' + esc(go) + '" target="_blank" rel="noopener">' + ic('pin') + esc(tx(it.btn) || (L() === 'en' ? 'Open on the map' : 'افتحي الموقع على الخريطة')) + '</a>' : '') + '</div>';
+      }
       return it.url ? '<div class="sb-embed sb-card"><iframe src="' + esc(it.url) + '" style="height:' + (parseInt(it.height, 10) || 480) + 'px" loading="lazy"></iframe></div>' : '';
     }).join('');
   }
